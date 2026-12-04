@@ -27,7 +27,15 @@ SECRET_KEY = 'django-insecure-qe^(m-ndb!+ignti@m%-zi-5ff1(o@9t4uv(639z5rw^4b)gae
 # SECURITY WARNING: don't run with debug turned on in production!
 DEBUG = True
 
-ALLOWED_HOSTS = []
+ALLOWED_HOSTS = ['*']
+
+CSRF_TRUSTED_ORIGINS = [
+    'http://localhost:8000',
+    'https://localhost:8000',
+    'http://127.0.0.1:8000',
+    'https://127.0.0.1:8000',
+    'https://*.app.github.dev',
+]
 
 
 # Application definition
@@ -154,7 +162,7 @@ REST_FRAMEWORK = {
     ],
     'DEFAULT_THROTTLE_RATES': {
         'anon': '100/day',
-        'user': '3/min'
+        'user': '60/min'
     }
 
 }

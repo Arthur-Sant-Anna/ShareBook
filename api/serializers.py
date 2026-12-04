@@ -8,8 +8,12 @@ class AlunoSerializer(serializers.ModelSerializer):
 
 
 class SolicitacaoSerializer(serializers.ModelSerializer):
-
-    aluno = AlunoSerializer()
+    aluno = AlunoSerializer(read_only=True)
+    aluno_id = serializers.PrimaryKeyRelatedField(
+        queryset=Aluno.objects.all(),
+        source='aluno',
+        write_only=True
+    )
 
     class Meta:
         model = Solicitacao
