@@ -10,7 +10,7 @@ from django.contrib.auth import authenticate, login, logout
 from django.contrib.auth.decorators import login_required
 
 from .models import Livro
-from .forms import LivroForm, ImportarDatasetForm
+from .forms import LivroForm, CompartilharLivroUsuarioForm, ImportarDatasetForm
 
 
 def admin_required(view_func):
@@ -27,7 +27,7 @@ def admin_required(view_func):
 
 @login_required(login_url='login')
 def pesquisar_livros(request):
-    livros = Livro.objects.all()
+    livros = Livro.objects.filter(aprovado=True)
 
     titulo = request.GET.get('titulo', '').strip()
     autor = request.GET.get('autor', '').strip()
@@ -60,22 +60,62 @@ def pesquisar_livros(request):
     return render(request, 'alunos/pesquisar_livros.html', contexto)
 
 
+@login_required(login_url='login')
+def compartilhar_livro(request):
+    if request.method == 'POST':
+        form = CompartilharLivroUsuarioForm(request.POST, request.FILES)
+        if form.is_valid():
+            livro = form.save(commit=False)
+            livro.aprovado = False
+            livro.enviado_por = request.user
+            livro.save()
+            messages.success(
+                request,
+                "Livro enviado com sucesso! Ele ficará disponível para outros usuários assim que um administrador aprovar."
+            )
+            return redirect('compartilhar_livro')
+        messages.error(request, "Verifique os dados e o arquivo selecionado.")
+    else:
+        form = CompartilharLivroUsuarioForm()
+
+    meus_envios = Livro.objects.filter(enviado_por=request.user).order_by('-id')
+    return render(request, 'alunos/compartilhar_livro.html', {
+        'form': form,
+        'meus_envios': meus_envios,
+    })
+
+
 @admin_required
 def painel_admin(request):
-    livros = Livro.objects.all()
+    livros_pendentes = Livro.objects.filter(aprovado=False).order_by('-id')
+    livros_aprovados = Livro.objects.filter(aprovado=True)
     form_import = ImportarDatasetForm()
     return render(request, 'alunos/painel_admin.html', {
-        'livros': livros,
+        'livros_pendentes': livros_pendentes,
+        'livros': livros_aprovados,
         'form_import': form_import,
     })
 
 
 @admin_required
+def aprovar_livro(request, id):
+    if request.method == 'POST':
+        livro = get_object_or_404(Livro, pk=id)
+        livro.aprovado = True
+        livro.save()
+        messages.success(request, f'O livro "{livro.titulo}" foi aprovado e já está visível para todos os usuários!')
+    return redirect('painel_admin')
+
+
+@admin_required
 def cadastrar_livro(request):
     if request.method == 'POST':
-        form = LivroForm(request.POST)
+        form = LivroForm(request.POST, request.FILES)
         if form.is_valid():
-            form.save()
+            livro = form.save(commit=False)
+            livro.aprovado = True
+            livro.enviado_por = request.user
+            livro.save()
             messages.success(request, "Livro cadastrado com sucesso!")
             return redirect('painel_admin')
         messages.error(request, "Verifique os dados informados.")
@@ -88,7 +128,7 @@ def cadastrar_livro(request):
 def editar_livro(request, id):
     livro = get_object_or_404(Livro, pk=id)
     if request.method == 'POST':
-        form = LivroForm(request.POST, instance=livro)
+        form = LivroForm(request.POST, request.FILES, instance=livro)
         if form.is_valid():
             form.save()
             messages.success(request, "Livro atualizado com sucesso!")
@@ -103,6 +143,8 @@ def editar_livro(request, id):
 def excluir_livro(request, id):
     livro = get_object_or_404(Livro, pk=id)
     if request.method == 'POST':
+        if livro.arquivo:
+            livro.arquivo.delete(save=False)
         livro.delete()
         messages.success(request, "Livro removido com sucesso.")
         return redirect('painel_admin')
@@ -129,7 +171,6 @@ def importar_dataset(request):
         if nome.endswith('.json'):
             dados = json.loads(conteudo)
             if isinstance(dados, dict):
-                # Caso o JSON venha embrulhado em uma chave como {"books": [...]} ou {"livros": [...]}
                 for valor in dados.values():
                     if isinstance(valor, list):
                         dados = valor
@@ -148,7 +189,6 @@ def importar_dataset(request):
 
         importados = 0
         for item in registros:
-            # Normaliza chaves para minúsculas e sem espaços extras
             item_norm = {str(k).strip().lower(): v for k, v in item.items() if k is not None}
 
             titulo = str(item_norm.get('titulo') or item_norm.get('title') or '').strip()
@@ -173,6 +213,7 @@ def importar_dataset(request):
                         'autor': autor,
                         'paginas': paginas,
                         'ano': ano,
+                        'aprovado': True,
                     }
                 )
             else:
@@ -180,7 +221,7 @@ def importar_dataset(request):
                     titulo=titulo,
                     autor=autor,
                     ano=ano,
-                    defaults={'paginas': paginas}
+                    defaults={'paginas': paginas, 'aprovado': True}
                 )
             importados += 1
 

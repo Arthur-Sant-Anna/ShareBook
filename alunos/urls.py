@@ -3,7 +3,9 @@ from . import views
 
 urlpatterns = [
     path('', views.pesquisar_livros, name='pesquisar_livros'),
+    path('compartilhar/', views.compartilhar_livro, name='compartilhar_livro'),
     path('painel-admin/', views.painel_admin, name='painel_admin'),
+    path('livros/aprovar/<int:id>/', views.aprovar_livro, name='aprovar_livro'),
     path('livros/novo/', views.cadastrar_livro, name='cadastrar_livro'),
     path('livros/editar/<int:id>/', views.editar_livro, name='editar_livro'),
     path('livros/excluir/<int:id>/', views.excluir_livro, name='excluir_livro'),

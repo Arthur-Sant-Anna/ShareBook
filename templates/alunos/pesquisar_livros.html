@@ -49,6 +49,7 @@
                 <th style="padding: 12px;">ISBN</th>
                 <th style="padding: 12px;">Páginas</th>
                 <th style="padding: 12px;">Ano</th>
+                <th style="padding: 12px;">Download</th>
             </tr>
         </thead>
         <tbody>
@@ -59,10 +60,19 @@
                 <td style="padding: 12px; color: #64748b;">{{ livro.isbn|default:"-" }}</td>
                 <td style="padding: 12px;">{{ livro.paginas }}</td>
                 <td style="padding: 12px;">{{ livro.ano }}</td>
+                <td style="padding: 12px;">
+                    {% if livro.arquivo %}
+                        <a href="{{ livro.arquivo.url }}" download class="btn btn-success" style="padding: 6px 12px; font-size: 0.85rem;">
+                            Baixar Livro
+                        </a>
+                    {% else %}
+                        <span style="color: #94a3b8; font-size: 0.85rem;">Indisponível</span>
+                    {% endif %}
+                </td>
             </tr>
             {% empty %}
             <tr>
-                <td colspan="5" style="padding: 20px; text-align: center; color: #64748b;">
+                <td colspan="6" style="padding: 20px; text-align: center; color: #64748b;">
                     Nenhum livro encontrado com os filtros informados.
                 </td>
             </tr>

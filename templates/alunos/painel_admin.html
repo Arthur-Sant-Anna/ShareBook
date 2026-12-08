@@ -6,6 +6,52 @@
     <a href="{% url 'cadastrar_livro' %}" class="btn btn-success">+ Adicionar Livro Manualmente</a>
 </div>
 
+{% if livros_pendentes %}
+<div style="background: #fffbeb; padding: 20px; border-radius: 8px; border: 1px solid #fcd34d; margin-bottom: 30px;">
+    <h2 style="font-size: 1.25rem; color: #92400e; margin-bottom: 12px;">
+        Livros Aguardando Aprovação ({{ livros_pendentes.count }})
+    </h2>
+    <div style="overflow-x: auto;">
+        <table style="width: 100%; border-collapse: collapse; text-align: left; background: #ffffff;">
+            <thead>
+                <tr style="background-color: #b45309; color: #ffffff;">
+                    <th style="padding: 12px;">Título</th>
+                    <th style="padding: 12px;">Autor</th>
+                    <th style="padding: 12px;">Páginas / Ano</th>
+                    <th style="padding: 12px;">Enviado por</th>
+                    <th style="padding: 12px;">Arquivo</th>
+                    <th style="padding: 12px;">Decisão</th>
+                </tr>
+            </thead>
+            <tbody>
+                {% for livro in livros_pendentes %}
+                <tr style="border-bottom: 1px solid #fde68a;">
+                    <td style="padding: 12px; font-weight: 600;">{{ livro.titulo }}</td>
+                    <td style="padding: 12px;">{{ livro.autor }}</td>
+                    <td style="padding: 12px;">{{ livro.paginas }} págs. ({{ livro.ano }})</td>
+                    <td style="padding: 12px;">{{ livro.enviado_por.username|default:"-" }}</td>
+                    <td style="padding: 12px;">
+                        {% if livro.arquivo %}
+                            <a href="{{ livro.arquivo.url }}" target="_blank" style="color: #1e3a8a; font-weight: 600;">Revisar Arquivo</a>
+                        {% else %}
+                            Sem arquivo
+                        {% endif %}
+                    </td>
+                    <td style="padding: 12px; display: flex; gap: 8px;">
+                        <form method="post" action="{% url 'aprovar_livro' livro.id %}">
+                            {% csrf_token %}
+                            <button type="submit" class="btn btn-success" style="padding: 6px 12px; font-size: 0.85rem;">Aprovar</button>
+                        </form>
+                        <a href="{% url 'excluir_livro' livro.id %}" class="btn btn-danger" style="padding: 6px 12px; font-size: 0.85rem;">Rejeitar</a>
+                    </td>
+                </tr>
+                {% endfor %}
+            </tbody>
+        </table>
+    </div>
+</div>
+{% endif %}
+
 <div style="background: #f8fafc; padding: 20px; border-radius: 8px; border: 1px solid #cbd5e1; margin-bottom: 30px;">
     <h2 style="font-size: 1.2rem;">Importar Dataset (CSV ou JSON)</h2>
     <p style="color: #475569; font-size: 0.95rem; margin-bottom: 12px;">
@@ -20,7 +66,7 @@
     </form>
 </div>
 
-<h2 style="font-size: 1.3rem;">Livros Cadastrados ({{ livros.count }})</h2>
+<h2 style="font-size: 1.3rem;">Acervo Aprovado ({{ livros.count }})</h2>
 <div style="overflow-x: auto;">
     <table style="width: 100%; border-collapse: collapse; text-align: left;">
         <thead>
@@ -30,6 +76,7 @@
                 <th style="padding: 12px;">ISBN</th>
                 <th style="padding: 12px;">Páginas</th>
                 <th style="padding: 12px;">Ano</th>
+                <th style="padding: 12px;">Arquivo</th>
                 <th style="padding: 12px;">Ações</th>
             </tr>
         </thead>
@@ -41,6 +88,13 @@
                 <td style="padding: 12px;">{{ livro.isbn|default:"-" }}</td>
                 <td style="padding: 12px;">{{ livro.paginas }}</td>
                 <td style="padding: 12px;">{{ livro.ano }}</td>
+                <td style="padding: 12px;">
+                    {% if livro.arquivo %}
+                        <a href="{{ livro.arquivo.url }}" target="_blank" style="color: #16a34a; font-weight: 600;">Baixar</a>
+                    {% else %}
+                        <span style="color: #94a3b8;">-</span>
+                    {% endif %}
+                </td>
                 <td style="padding: 12px; display: flex; gap: 8px;">
                     <a href="{% url 'editar_livro' livro.id %}" class="btn btn-secondary" style="padding: 6px 12px; font-size: 0.85rem;">Editar</a>
                     <a href="{% url 'excluir_livro' livro.id %}" class="btn btn-danger" style="padding: 6px 12px; font-size: 0.85rem;">Excluir</a>
@@ -48,8 +102,8 @@
             </tr>
             {% empty %}
             <tr>
-                <td colspan="6" style="padding: 20px; text-align: center; color: #64748b;">
-                    Nenhum livro cadastrado ainda.
+                <td colspan="7" style="padding: 20px; text-align: center; color: #64748b;">
+                    Nenhum livro aprovado no acervo ainda.
                 </td>
             </tr>
             {% endfor %}

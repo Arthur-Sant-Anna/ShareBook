@@ -3,7 +3,7 @@
 {% block conteudo %}
 <h1>{% if editar %}Editar Livro{% else %}Adicionar Novo Livro{% endif %}</h1>
 
-<form method="post" style="max-width: 550px; display: flex; flex-direction: column; gap: 15px;">
+<form method="post" enctype="multipart/form-data" style="max-width: 550px; display: flex; flex-direction: column; gap: 15px;">
     {% csrf_token %}
     {% for field in form %}
     <div>

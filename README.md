@@ -239,6 +239,8 @@ Documentação completa da API: [link para Swagger, Postman ou `docs/api.md`]
 | --- | --- | --- |
 | [Leonardo Soares Paes] | [22505652] | [Ex.: coordenação / backend / frontend / testes / documentação] |
 | [Arthur Sant' Anna da Silveira] | [22501763] | [Ex.: coordenação / backend / frontend / testes / documentação] |
+| [Lucas Gabriel Braga Silva] | [22506299] | [Ex.: coordenação / backend / frontend / testes / documentação] |
+
 
 **Professor(a) responsável:** [Felippe Pires]
 

@@ -1,4 +1,5 @@
 from django.db import models
+from django.contrib.auth.models import User
 
 
 class Livro(models.Model):
@@ -7,6 +8,15 @@ class Livro(models.Model):
     isbn = models.CharField(max_length=20, unique=True, null=True, blank=True)
     paginas = models.PositiveIntegerField()
     ano = models.IntegerField()
+    arquivo = models.FileField(upload_to='livros/', null=True, blank=True)
+    aprovado = models.BooleanField(default=True)
+    enviado_por = models.ForeignKey(
+        User,
+        on_delete=models.SET_NULL,
+        null=True,
+        blank=True,
+        related_name='livros_enviados'
+    )
 
     class Meta:
         db_table = 'livro'
