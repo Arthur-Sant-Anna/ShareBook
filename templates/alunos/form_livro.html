@@ -1,0 +1,23 @@
+{% extends 'base.html' %}
+
+{% block conteudo %}
+<h1>{% if editar %}Editar Livro{% else %}Adicionar Novo Livro{% endif %}</h1>
+
+<form method="post" style="max-width: 550px; display: flex; flex-direction: column; gap: 15px;">
+    {% csrf_token %}
+    {% for field in form %}
+    <div>
+        <label style="font-weight: 600;">{{ field.label }}</label>
+        {{ field }}
+        {% if field.errors %}
+            <small style="color: #dc2626;">{{ field.errors|striptags }}</small>
+        {% endif %}
+    </div>
+    {% endfor %}
+
+    <div style="display: flex; gap: 10px; margin-top: 10px;">
+        <button type="submit" class="btn btn-success">Salvar Livro</button>
+        <a href="{% url 'painel_admin' %}" class="btn btn-secondary">Cancelar</a>
+    </div>
+</form>
+{% endblock %}

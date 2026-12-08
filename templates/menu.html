@@ -1,7 +1,9 @@
 <nav class="main-nav">
     <ul>
-        <li><a href="{% url 'index' %}" class="active">Início</a></li>
-        <li><a href="{% url 'listar_alunos' %}">Alunos</a></li>
-        <li><a href="{% url 'sobre' %}">Sobre</a></li>
+        <li><a href="{% url 'pesquisar_livros' %}">Pesquisar Livros</a></li>
+        {% if request.user.is_staff %}
+            <li><a href="{% url 'painel_admin' %}">Gerenciar Acervo (Admin)</a></li>
+            <li><a href="{% url 'cadastrar_livro' %}">+ Adicionar Livro</a></li>
+        {% endif %}
     </ul>
 </nav>

@@ -3,9 +3,8 @@
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>ShareBook</title>
+    <title>ShareBook - Catálogo de Livros</title>
     <style>
-        /* Configurações Globais e Reset */
         * {
             margin: 0;
             padding: 0;
@@ -17,24 +16,29 @@
             display: flex;
             flex-direction: column;
             min-height: 100vh;
-            background-color: #f4f6f9; /* Cinza bem claro para o fundo geral */
-            color: #333333; /* Cinza escuro para os textos */
+            background-color: #f4f6f9;
+            color: #333333;
         }
 
-        /* Faixa Superior (Header) */
         .top-header {
-            background-color: #1e3a8a; /* Azul escuro corporativo */
+            background-color: #1e3a8a;
             color: #ffffff;
-            padding: 15px 20px;
+            padding: 15px 30px;
             display: flex;
             align-items: center;
-            gap: 15px;
+            justify-content: space-between;
+        }
+
+        .brand-group {
+            display: flex;
+            align-items: center;
+            gap: 12px;
         }
 
         .logo-placeholder {
             width: 40px;
             height: 40px;
-            background-color: #3b82f6; /* Azul brilhante para destacar o logo */
+            background-color: #3b82f6;
             border-radius: 8px;
             display: flex;
             align-items: center;
@@ -45,13 +49,43 @@
 
         .app-name {
             font-size: 1.5rem;
-            font-weight: 600;
+            font-weight: 700;
             letter-spacing: 0.5px;
         }
 
-        /* Menu Horizontal (Nav) */
+        .user-info {
+            display: flex;
+            align-items: center;
+            gap: 15px;
+            font-size: 0.95rem;
+        }
+
+        .badge-admin {
+            background-color: #f59e0b;
+            color: #0f172a;
+            padding: 3px 8px;
+            border-radius: 4px;
+            font-size: 0.75rem;
+            font-weight: 700;
+            text-transform: uppercase;
+        }
+
+        .btn-logout {
+            background-color: #ef4444;
+            color: #ffffff;
+            text-decoration: none;
+            padding: 6px 14px;
+            border-radius: 6px;
+            font-weight: 600;
+            transition: background-color 0.2s;
+        }
+
+        .btn-logout:hover {
+            background-color: #dc2626;
+        }
+
         .main-nav {
-            background-color: #334155; /* Cinza azulado escuro */
+            background-color: #334155;
             box-shadow: 0 2px 4px rgba(0, 0, 0, 0.1);
         }
 
@@ -64,7 +98,7 @@
 
         .main-nav a {
             display: block;
-            color: #e2e8f0; /* Cinza claro */
+            color: #e2e8f0;
             text-decoration: none;
             padding: 14px 20px;
             font-size: 1rem;
@@ -72,13 +106,12 @@
         }
 
         .main-nav a:hover, .main-nav a.active {
-            background-color: #475569; /* Tom de cinza um pouco mais claro ao passar o mouse */
+            background-color: #475569;
             color: #ffffff;
         }
 
-        /* Conteúdo Principal (Main) */
         .main-container {
-            flex: 1; /* Garante que o conteúdo empurre o rodapé para o final da página */
+            flex: 1;
             max-width: 1200px;
             width: 100%;
             margin: 30px auto;
@@ -89,71 +122,84 @@
             background-color: #ffffff;
             padding: 30px;
             border-radius: 8px;
-            border: 1px solid #e2e8f0; /* Borda cinza suave */
+            border: 1px solid #e2e8f0;
             box-shadow: 0 4px 6px -1px rgba(0, 0, 0, 0.05);
         }
 
-        .content-card h1 {
+        .content-card h1, .content-card h2 {
             color: #1e3a8a;
             margin-bottom: 15px;
-            font-size: 2rem;
         }
 
-        .content-card p {
-            line-height: 1.6;
-            color: #4b5563; /* Cinza para texto corrido */
-            margin-bottom: 15px;
+        .form-control {
+            width: 100%;
+            padding: 10px 12px;
+            border: 1px solid #cbd5e1;
+            border-radius: 6px;
+            font-size: 0.95rem;
+            margin-top: 4px;
         }
 
-        /* Rodapé (Footer) */
+        .btn {
+            display: inline-block;
+            padding: 10px 18px;
+            border-radius: 6px;
+            border: none;
+            cursor: pointer;
+            font-weight: 600;
+            font-size: 0.95rem;
+            text-decoration: none;
+            transition: opacity 0.2s;
+        }
+
+        .btn:hover { opacity: 0.9; }
+        .btn-primary { background-color: #1e3a8a; color: #ffffff; }
+        .btn-success { background-color: #16a34a; color: #ffffff; }
+        .btn-secondary { background-color: #64748b; color: #ffffff; }
+        .btn-danger { background-color: #dc2626; color: #ffffff; }
+
         .main-footer {
-            background-color: #0f172a; /* Azul marinho quase preto */
-            color: #94a3b8; /* Cinza claro suave para o texto do rodapé */
+            background-color: #0f172a;
+            color: #94a3b8;
             text-align: center;
             padding: 20px;
             font-size: 0.9rem;
             margin-top: auto;
-            border-top: 3px solid #3b82f6; /* Detalhe em azul brilhante */
-        }
-
-        /* Responsividade Básica para Celulares */
-        @media (max-width: 600px) {
-            .main-nav ul {
-                flex-direction: column;
-            }
-            .main-nav a {
-                padding: 12px 20px;
-                border-bottom: 1px solid #475569;
-            }
+            border-top: 3px solid #3b82f6;
         }
     </style>
     {% load static %}
 </head>
 <body>
 
-    <!-- Faixa Superior -->
     <header class="top-header">
-        <!--div class="logo-placeholder">A</div-->
-        <img src="{% static 'images/logo.png' %}" width="40" height="40"/>
-        <div class="app-name">AppName</div>
-        <h2>Bem-vindo, {{ request.user.username }}</h2>
-        <a href="{% url 'logout' %}">Sair</a>
+        <div class="brand-group">
+            <div class="logo-placeholder">SB</div>
+            <div class="app-name">ShareBook</div>
+        </div>
+        {% if request.user.is_authenticated %}
+        <div class="user-info">
+            <span>Olá, <strong>{{ request.user.username }}</strong></span>
+            {% if request.user.is_staff %}
+                <span class="badge-admin">Administrador</span>
+            {% endif %}
+            <a href="{% url 'logout' %}" class="btn-logout">Sair</a>
+        </div>
+        {% endif %}
     </header>
 
-    <!-- Menu Horizontal -->
-    {% include 'menu.html' %}
+    {% if request.user.is_authenticated %}
+        {% include 'menu.html' %}
+    {% endif %}
 
-    <!-- Mensagens -->
     {% include 'messages.html' %}
 
-    <!-- Seção de Conteúdo Principal -->
     <main class="main-container">
         <section class="content-card">
-            {% block conteudo %} <!-- CONTEÚDO --> {% endblock %}
+            {% block conteudo %}{% endblock %}
         </section>
     </main>
 
-    <!-- Área de Rodapé -->
     <footer class="main-footer">
         <p>&copy; 2026 ShareBook. Todos os direitos reservados.</p>
     </footer>

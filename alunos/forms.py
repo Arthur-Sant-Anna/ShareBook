@@ -1,28 +1,29 @@
 from django import forms
-from django.core.exceptions import ValidationError
-
-from .models import Aluno
+from .models import Livro
 
 
-class AlunoForm(forms.ModelForm):
-  class Meta:
-    model = Aluno
-    fields = ['nome', 'email', 'matricula']
-    widgets = {
-      'nome': forms.TextInput(attrs={'class': 'form-control', 'placeholder': 'Nome do Aluno'}),
-      'email': forms.EmailInput(attrs={'class': 'form-control'}),
-      'matricula': forms.TextInput(attrs={'class': 'form-control'}),
-    }
-    labels = {
-      'nome': 'Nome do Aluno',
-      'email': 'E-mail',
-      'matricula': 'Matrícula',
-    }
+class LivroForm(forms.ModelForm):
+    class Meta:
+        model = Livro
+        fields = ['titulo', 'autor', 'isbn', 'paginas', 'ano']
+        widgets = {
+            'titulo': forms.TextInput(attrs={'class': 'form-control', 'placeholder': 'Ex: Recursão'}),
+            'autor': forms.TextInput(attrs={'class': 'form-control', 'placeholder': 'Ex: Blake Crouch'}),
+            'isbn': forms.TextInput(attrs={'class': 'form-control', 'placeholder': 'Ex: 9788551005378'}),
+            'paginas': forms.NumberInput(attrs={'class': 'form-control', 'min': 1, 'placeholder': 'Ex: 320'}),
+            'ano': forms.NumberInput(attrs={'class': 'form-control', 'placeholder': 'Ex: 2020'}),
+        }
+        labels = {
+            'titulo': 'Título do Livro',
+            'autor': 'Autor',
+            'isbn': 'ISBN',
+            'paginas': 'Número de Páginas',
+            'ano': 'Ano de Publicação',
+        }
 
-  def clean_matricula(self):
-    matricula = self.cleaned_data['matricula']
 
-    if len(matricula) != 8:
-      raise ValidationError('Matrícula deve ter 8 dígitos')
-
-    return matricula
+class ImportarDatasetForm(forms.Form):
+    arquivo = forms.FileField(
+        label='Arquivo do Dataset (.csv ou .json)',
+        widget=forms.FileInput(attrs={'accept': '.csv,.json', 'class': 'form-control'})
+    )

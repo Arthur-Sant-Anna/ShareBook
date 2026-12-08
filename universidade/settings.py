@@ -145,7 +145,7 @@ MAILERS = {
     },
 }
 
-LOGIN_REDIRECT_URL = 'listar_alunos'
+LOGIN_REDIRECT_URL = 'pesquisar_livros'
 LOGOUT_REDIRECT_URL = 'login'
 
 from datetime import timedelta

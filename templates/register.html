@@ -1,15 +1,33 @@
 {% extends 'base.html' %}
 
 {% block conteudo %}
+<div style="max-width: 420px; margin: 0 auto;">
+    <h2>Criar Conta de Leitor</h2>
+    <p style="color: #64748b; margin-bottom: 20px;">Cadastre-se para pesquisar livros no acervo.</p>
 
-<h2>Registro</h2>
-<form method="post">
-    {% csrf_token %}
-    <input type="text" name="username" placeholder="Usuário" required><br>
-    <input type="password" name="password" placeholder="Senha" required><br>
-    <input type="password" name="confirm_password" placeholder="Confirme a Senha" required><br>
-    <button type="submit">Registrar</button>
-</form>
-<a href="{% url 'login' %}">Já tem conta? Faça login</a>
+    <form method="post" style="display: flex; flex-direction: column; gap: 14px;">
+        {% csrf_token %}
 
+        <div>
+            <label style="font-weight: 600;">Usuário</label>
+            <input type="text" name="username" class="form-control" placeholder="Escolha um usuário" required>
+        </div>
+
+        <div>
+            <label style="font-weight: 600;">Senha</label>
+            <input type="password" name="password" class="form-control" placeholder="Senha" required>
+        </div>
+
+        <div>
+            <label style="font-weight: 600;">Confirme a Senha</label>
+            <input type="password" name="confirm_password" class="form-control" placeholder="Repita a senha" required>
+        </div>
+
+        <button type="submit" class="btn btn-primary" style="width: 100%; margin-top: 6px;">Registrar</button>
+    </form>
+
+    <p style="margin-top: 18px; text-align: center;">
+        Já tem conta? <a href="{% url 'login' %}" style="color: #1e3a8a; font-weight: 600;">Faça login</a>
+    </p>
+</div>
 {% endblock %}

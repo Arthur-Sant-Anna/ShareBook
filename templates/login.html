@@ -1,14 +1,36 @@
 {% extends 'base.html' %}
 
 {% block conteudo %}
+<div style="max-width: 420px; margin: 0 auto;">
+    <h2>Acesso ao ShareBook</h2>
+    <p style="color: #64748b; margin-bottom: 20px;">Escolha seu perfil de acesso e informe suas credenciais.</p>
 
-<h2>Login</h2>
-<form method="post">
-    {% csrf_token %}
-    <input type="text" name="username" placeholder="Usuário" required><br>
-    <input type="password" name="password" placeholder="Senha" required><br>
-    <button type="submit">Entrar</button>
-</form>
-<a href="{% url 'register' %}">Registrar-se</a>
+    <form method="post" style="display: flex; flex-direction: column; gap: 14px;">
+        {% csrf_token %}
 
+        <div>
+            <label style="font-weight: 600;">Tipo de Acesso</label>
+            <select name="perfil" class="form-control">
+                <option value="leitor">Leitor (Pesquisar Livros)</option>
+                <option value="admin">Administrador (Gerenciar Acervo)</option>
+            </select>
+        </div>
+
+        <div>
+            <label style="font-weight: 600;">Usuário</label>
+            <input type="text" name="username" class="form-control" placeholder="Digite seu usuário" required>
+        </div>
+
+        <div>
+            <label style="font-weight: 600;">Senha</label>
+            <input type="password" name="password" class="form-control" placeholder="Digite sua senha" required>
+        </div>
+
+        <button type="submit" class="btn btn-primary" style="width: 100%; margin-top: 6px;">Entrar</button>
+    </form>
+
+    <p style="margin-top: 18px; text-align: center;">
+        Não possui conta? <a href="{% url 'register' %}" style="color: #1e3a8a; font-weight: 600;">Criar conta</a>
+    </p>
+</div>
 {% endblock %}

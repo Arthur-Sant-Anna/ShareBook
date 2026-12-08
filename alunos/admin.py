@@ -1,9 +1,9 @@
 from django.contrib import admin
-from .models import Aluno
+from .models import Livro
 
-# Register your models here.
-# 2. Customizing the Author admin view
-@admin.register(Aluno)
-class AlunoAdmin(admin.ModelAdmin):
-    list_display = ("nome", "matricula", "email")
-    search_fields = ("nome", "email")
+
+@admin.register(Livro)
+class LivroAdmin(admin.ModelAdmin):
+    list_display = ("titulo", "autor", "isbn", "paginas", "ano")
+    search_fields = ("titulo", "autor", "isbn")
+    list_filter = ("ano",)

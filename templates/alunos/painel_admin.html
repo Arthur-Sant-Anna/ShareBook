@@ -1,0 +1,59 @@
+{% extends 'base.html' %}
+
+{% block conteudo %}
+<div style="display: flex; justify-content: space-between; align-items: center; flex-wrap: wrap; gap: 10px; margin-bottom: 20px;">
+    <h1>Painel do Administrador</h1>
+    <a href="{% url 'cadastrar_livro' %}" class="btn btn-success">+ Adicionar Livro Manualmente</a>
+</div>
+
+<div style="background: #f8fafc; padding: 20px; border-radius: 8px; border: 1px solid #cbd5e1; margin-bottom: 30px;">
+    <h2 style="font-size: 1.2rem;">Importar Dataset (CSV ou JSON)</h2>
+    <p style="color: #475569; font-size: 0.95rem; margin-bottom: 12px;">
+        Envie um arquivo contendo as colunas/chaves: <strong>titulo, autor, isbn, paginas, ano</strong>.
+    </p>
+    <form method="post" action="{% url 'importar_dataset' %}" enctype="multipart/form-data" style="display: flex; gap: 12px; align-items: center; flex-wrap: wrap;">
+        {% csrf_token %}
+        <div style="flex: 1; min-width: 250px;">
+            {{ form_import.arquivo }}
+        </div>
+        <button type="submit" class="btn btn-primary">Importar Arquivo</button>
+    </form>
+</div>
+
+<h2 style="font-size: 1.3rem;">Livros Cadastrados ({{ livros.count }})</h2>
+<div style="overflow-x: auto;">
+    <table style="width: 100%; border-collapse: collapse; text-align: left;">
+        <thead>
+            <tr style="background-color: #334155; color: #ffffff;">
+                <th style="padding: 12px;">Título</th>
+                <th style="padding: 12px;">Autor</th>
+                <th style="padding: 12px;">ISBN</th>
+                <th style="padding: 12px;">Páginas</th>
+                <th style="padding: 12px;">Ano</th>
+                <th style="padding: 12px;">Ações</th>
+            </tr>
+        </thead>
+        <tbody>
+            {% for livro in livros %}
+            <tr style="border-bottom: 1px solid #e2e8f0;">
+                <td style="padding: 12px; font-weight: 600;">{{ livro.titulo }}</td>
+                <td style="padding: 12px;">{{ livro.autor }}</td>
+                <td style="padding: 12px;">{{ livro.isbn|default:"-" }}</td>
+                <td style="padding: 12px;">{{ livro.paginas }}</td>
+                <td style="padding: 12px;">{{ livro.ano }}</td>
+                <td style="padding: 12px; display: flex; gap: 8px;">
+                    <a href="{% url 'editar_livro' livro.id %}" class="btn btn-secondary" style="padding: 6px 12px; font-size: 0.85rem;">Editar</a>
+                    <a href="{% url 'excluir_livro' livro.id %}" class="btn btn-danger" style="padding: 6px 12px; font-size: 0.85rem;">Excluir</a>
+                </td>
+            </tr>
+            {% empty %}
+            <tr>
+                <td colspan="6" style="padding: 20px; text-align: center; color: #64748b;">
+                    Nenhum livro cadastrado ainda.
+                </td>
+            </tr>
+            {% endfor %}
+        </tbody>
+    </table>
+</div>
+{% endblock %}

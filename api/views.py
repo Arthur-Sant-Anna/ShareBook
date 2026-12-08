@@ -1,49 +1,53 @@
-from rest_framework import viewsets, status
-from rest_framework.decorators import action
-from rest_framework.response import Response
-from rest_framework.permissions import IsAuthenticated, AllowAny
+from rest_framework import viewsets
+from rest_framework.permissions import IsAuthenticated, IsAdminUser
 from rest_framework_simplejwt.authentication import JWTAuthentication
-from drf_spectacular.utils import extend_schema
+from drf_spectacular.utils import extend_schema, OpenApiParameter
 
-from alunos.models import Aluno, Solicitacao
-from .serializers import AlunoSerializer, SolicitacaoSerializer
+from alunos.models import Livro
+from .serializers import LivroSerializer
 
 
-class AlunoViewSet(viewsets.ModelViewSet):
-    queryset = Aluno.objects.all()
-    serializer_class = AlunoSerializer
+class LivroViewSet(viewsets.ModelViewSet):
+    serializer_class = LivroSerializer
     authentication_classes = [JWTAuthentication]
-    permission_classes = [IsAuthenticated]
+
+    def get_permissions(self):
+        if self.action in ['list', 'retrieve']:
+            return [IsAuthenticated()]
+        return [IsAdminUser()]
 
     @extend_schema(
-        summary="Retorna as solicitações de um aluno",
-        description="Endpoint público que lista todas as solicitações vinculadas ao ID do aluno.",
-        responses={200: SolicitacaoSerializer(many=True)}
+        summary="Lista e filtra livros do acervo",
+        description="Permite filtrar livros por título, autor, ano de publicação e intervalo de páginas.",
+        parameters=[
+            OpenApiParameter(name='titulo', description='Filtra por parte do título', required=False, type=str),
+            OpenApiParameter(name='autor', description='Filtra por parte do nome do autor', required=False, type=str),
+            OpenApiParameter(name='ano', description='Filtra pelo ano exato de publicação', required=False, type=int),
+            OpenApiParameter(name='paginas_min', description='Número mínimo de páginas', required=False, type=int),
+            OpenApiParameter(name='paginas_max', description='Número máximo de páginas', required=False, type=int),
+        ]
     )
-    @action(detail=True, methods=['get'], permission_classes=[AllowAny])
-    def recuperar_solicitacoes(self, request, pk=None):
-        solicitacoes = Solicitacao.objects.filter(aluno__id=pk)
-        serializer = SolicitacaoSerializer(solicitacoes, many=True)
-        return Response({'status': 200, 'result': serializer.data})
+    def list(self, request, *args, **kwargs):
+        return super().list(request, *args, **kwargs)
 
+    def get_queryset(self):
+        queryset = Livro.objects.all()
 
-class SolicitacaoViewSet(viewsets.ModelViewSet):
-    queryset = Solicitacao.objects.all()
-    serializer_class = SolicitacaoSerializer
+        titulo = self.request.query_params.get('titulo', '').strip()
+        autor = self.request.query_params.get('autor', '').strip()
+        ano = self.request.query_params.get('ano', '').strip()
+        paginas_min = self.request.query_params.get('paginas_min', '').strip()
+        paginas_max = self.request.query_params.get('paginas_max', '').strip()
 
-    @action(detail=False, methods=['get'])
-    def solicitacao_recente(self, request):
-        solicitacao = Solicitacao.objects.order_by('-data').first()
-        if not solicitacao:
-            return Response(
-                {'msg': 'Nenhuma solicitação encontrada.', 'result': None},
-                status=status.HTTP_404_NOT_FOUND
-            )
-        resposta = {
-            'id': solicitacao.pk,
-            'titulo': solicitacao.titulo,
-            'descricao': solicitacao.descricao,
-            'data': solicitacao.data,
-            'aluno': solicitacao.aluno.nome
-        }
-        return Response({'msg': 200, 'result': resposta})
+        if titulo:
+            queryset = queryset.filter(titulo__icontains=titulo)
+        if autor:
+            queryset = queryset.filter(autor__icontains=autor)
+        if ano.isdigit():
+            queryset = queryset.filter(ano=int(ano))
+        if paginas_min.isdigit():
+            queryset = queryset.filter(paginas__gte=int(paginas_min))
+        if paginas_max.isdigit():
+            queryset = queryset.filter(paginas__lte=int(paginas_max))
+
+        return queryset

@@ -1,0 +1,14 @@
+{% extends 'base.html' %}
+
+{% block conteudo %}
+<h1>Excluir Livro</h1>
+<p style="margin-bottom: 20px;">
+    Tem certeza que deseja remover o livro <strong>"{{ livro.titulo }}"</strong> ({{ livro.autor }}) do acervo?
+</p>
+
+<form method="post" style="display: flex; gap: 10px;">
+    {% csrf_token %}
+    <button type="submit" class="btn btn-danger">Confirmar Exclusão</button>
+    <a href="{% url 'painel_admin' %}" class="btn btn-secondary">Cancelar</a>
+</form>
+{% endblock %}

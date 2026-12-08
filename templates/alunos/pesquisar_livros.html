@@ -1,0 +1,73 @@
+{% extends 'base.html' %}
+
+{% block conteudo %}
+<h1>Pesquisar Livros</h1>
+<p style="color: #64748b; margin-bottom: 20px;">Utilize os filtros abaixo para encontrar livros no acervo.</p>
+
+<form method="get" style="background: #f8fafc; padding: 20px; border-radius: 8px; border: 1px solid #e2e8f0; margin-bottom: 25px;">
+    <div style="display: grid; grid-template-columns: repeat(auto-fit, minmax(200px, 1fr)); gap: 15px;">
+        <div>
+            <label style="font-weight: 600; font-size: 0.9rem;">Nome / Título</label>
+            <input type="text" name="titulo" value="{{ filtros.titulo }}" class="form-control" placeholder="Ex: Recursão">
+        </div>
+
+        <div>
+            <label style="font-weight: 600; font-size: 0.9rem;">Autor</label>
+            <input type="text" name="autor" value="{{ filtros.autor }}" class="form-control" placeholder="Ex: Blake Crouch">
+        </div>
+
+        <div>
+            <label style="font-weight: 600; font-size: 0.9rem;">Ano de Publicação</label>
+            <input type="number" name="ano" value="{{ filtros.ano }}" class="form-control" placeholder="Ex: 2020">
+        </div>
+
+        <div>
+            <label style="font-weight: 600; font-size: 0.9rem;">Mínimo de Páginas</label>
+            <input type="number" name="paginas_min" value="{{ filtros.paginas_min }}" class="form-control" min="1" placeholder="Ex: 100">
+        </div>
+
+        <div>
+            <label style="font-weight: 600; font-size: 0.9rem;">Máximo de Páginas</label>
+            <input type="number" name="paginas_max" value="{{ filtros.paginas_max }}" class="form-control" min="1" placeholder="Ex: 200">
+        </div>
+    </div>
+
+    <div style="margin-top: 15px; display: flex; gap: 10px;">
+        <button type="submit" class="btn btn-primary">Filtrar Resultados</button>
+        <a href="{% url 'pesquisar_livros' %}" class="btn btn-secondary">Limpar Filtros</a>
+    </div>
+</form>
+
+<p style="margin-bottom: 12px;"><strong>{{ total_encontrados }}</strong> livro(s) encontrado(s).</p>
+
+<div style="overflow-x: auto;">
+    <table style="width: 100%; border-collapse: collapse; text-align: left;">
+        <thead>
+            <tr style="background-color: #1e3a8a; color: #ffffff;">
+                <th style="padding: 12px;">Título</th>
+                <th style="padding: 12px;">Autor</th>
+                <th style="padding: 12px;">ISBN</th>
+                <th style="padding: 12px;">Páginas</th>
+                <th style="padding: 12px;">Ano</th>
+            </tr>
+        </thead>
+        <tbody>
+            {% for livro in livros %}
+            <tr style="border-bottom: 1px solid #e2e8f0;">
+                <td style="padding: 12px; font-weight: 600;">{{ livro.titulo }}</td>
+                <td style="padding: 12px;">{{ livro.autor }}</td>
+                <td style="padding: 12px; color: #64748b;">{{ livro.isbn|default:"-" }}</td>
+                <td style="padding: 12px;">{{ livro.paginas }}</td>
+                <td style="padding: 12px;">{{ livro.ano }}</td>
+            </tr>
+            {% empty %}
+            <tr>
+                <td colspan="5" style="padding: 20px; text-align: center; color: #64748b;">
+                    Nenhum livro encontrado com os filtros informados.
+                </td>
+            </tr>
+            {% endfor %}
+        </tbody>
+    </table>
+</div>
+{% endblock %}
