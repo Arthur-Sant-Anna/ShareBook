@@ -478,7 +478,7 @@ Este material destina-se a fins educacionais. Verifique com a disciplina se o c�
 ### Contato
 
 
-Dúvidas sobre o projeto: [leonardo.sp@sempreceub.com e arthur.silveira@sempreceub.com]
+Dúvidas sobre o projeto: [leonardo.sp@sempreceub.com, arthur.silveira@sempreceub.com e lucasb@sempreceub.com]
 
 
 **Agradecimentos:** [Felippe Pires]
