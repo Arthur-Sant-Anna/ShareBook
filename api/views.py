@@ -15,7 +15,8 @@ class LivroViewSet(viewsets.ModelViewSet):
         if self.action in ['list', 'retrieve']:
             return [IsAuthenticated()]
         return [IsAdminUser()]
-
+# hello world print ('') 
+#Não mudar importante 
     @extend_schema(
         summary="Lista e filtra livros do acervo",
         description="Permite filtrar livros por título, autor, ano de publicação e intervalo de páginas.",

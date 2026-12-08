@@ -2,19 +2,16 @@
 
 {% block conteudo %}
 <div style="max-width: 420px; margin: 0 auto;">
+    <div style="background: linear-gradient(135deg, #eff6ff, #f8fafc); border: 1px solid #bfdbfe; border-radius: 10px; padding: 18px 20px; margin-bottom: 22px; text-align: center;">
+        <h2 style="margin-bottom: 6px;">Bem-vindo ao ShareBook</h2>
+        <p style="color: #475569; margin: 0;">Encontre, cadastre e compartilhe livros de forma simples.</p>
+    </div>
+
     <h2>Acesso ao ShareBook</h2>
-    <p style="color: #64748b; margin-bottom: 20px;">Escolha seu perfil de acesso e informe suas credenciais.</p>
+    <p style="color: #64748b; margin-bottom: 20px;">Informe suas credenciais para acessar sua conta.</p>
 
     <form method="post" style="display: flex; flex-direction: column; gap: 14px;">
         {% csrf_token %}
-
-        <div>
-            <label style="font-weight: 600;">Tipo de Acesso</label>
-            <select name="perfil" class="form-control">
-                <option value="leitor">Leitor (Pesquisar Livros)</option>
-                <option value="admin">Administrador (Gerenciar Acervo)</option>
-            </select>
-        </div>
 
         <div>
             <label style="font-weight: 600;">Usuário</label>

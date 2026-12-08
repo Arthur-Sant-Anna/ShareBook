@@ -60,6 +60,148 @@
             font-size: 0.95rem;
         }
 
+        .user-avatar {
+            width: 38px;
+            height: 38px;
+            border: 2px solid #ffffff;
+            border-radius: 50%;
+            background-color: #dbeafe;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            flex-shrink: 0;
+        }
+
+        .user-avatar svg {
+            width: 22px;
+            height: 22px;
+            fill: #ffffff;
+        }
+
+        .user-avatar-button {
+            border: none;
+            padding: 0;
+            cursor: pointer;
+            transition: transform 0.2s, box-shadow 0.2s;
+        }
+
+        .user-avatar-button:hover {
+            transform: scale(1.05);
+            box-shadow: 0 0 0 3px rgba(255, 255, 255, 0.25);
+        }
+
+        .user-avatar img {
+            width: 100%;
+            height: 100%;
+            object-fit: cover;
+            border-radius: 50%;
+        }
+
+        .profile-modal {
+            display: none;
+            position: fixed;
+            inset: 0;
+            z-index: 1000;
+            background: rgba(15, 23, 42, 0.55);
+            align-items: center;
+            justify-content: center;
+            padding: 20px;
+        }
+
+        .profile-modal.open {
+            display: flex;
+        }
+
+        .profile-modal-card {
+            width: 100%;
+            max-width: 380px;
+            background: #ffffff;
+            color: #334155;
+            border-radius: 12px;
+            padding: 24px;
+            box-shadow: 0 20px 40px rgba(15, 23, 42, 0.25);
+        }
+
+        .profile-modal-header {
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            margin-bottom: 18px;
+        }
+
+        .profile-modal-header h3 {
+            color: #1e3a8a;
+        }
+
+        .profile-modal-close {
+            border: none;
+            background: transparent;
+            color: #64748b;
+            font-size: 1.5rem;
+            cursor: pointer;
+        }
+
+        .profile-preview {
+            width: 110px;
+            height: 110px;
+            margin: 0 auto 18px;
+            border-radius: 50%;
+            border: 3px solid #dbeafe;
+            background: #eff6ff;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            overflow: hidden;
+        }
+
+        .profile-preview img {
+            width: 100%;
+            height: 100%;
+            object-fit: cover;
+        }
+
+        .profile-modal-actions {
+            display: flex;
+            gap: 10px;
+            margin-top: 16px;
+        }
+
+        .profile-modal-actions form,
+        .profile-modal-actions .btn {
+            flex: 1;
+        }
+
+        .profile-modal-actions form button {
+            width: 100%;
+        }
+
+        .profile-photo-input {
+            display: none;
+        }
+
+        .profile-photo-label {
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            width: 100%;
+            min-height: 44px;
+            margin-top: 6px;
+            padding: 10px 16px;
+            border: 2px solid #1e3a8a;
+            border-radius: 6px;
+            background: #eff6ff;
+            color: #1e3a8a;
+            font-weight: 700;
+            text-align: center;
+            cursor: pointer;
+            transition: background-color 0.2s, color 0.2s;
+        }
+
+        .profile-photo-label:hover {
+            background: #1e3a8a;
+            color: #ffffff;
+        }
+
         .badge-admin {
             background-color: #f59e0b;
             color: #0f172a;
@@ -179,6 +321,15 @@
         </div>
         {% if request.user.is_authenticated %}
         <div class="user-info">
+            <button type="button" class="user-avatar user-avatar-button" id="open-profile-modal" aria-label="Editar foto de perfil">
+                {% if request.user.perfil.foto %}
+                    <img src="{% url 'editar_foto_perfil' %}?v={{ request.user.perfil.foto.name|urlencode }}" alt="Foto de {{ request.user.username }}">
+                {% else %}
+                    <svg viewBox="0 0 24 24" role="img" aria-hidden="true">
+                        <path d="M12 12a5 5 0 1 0 0-10 5 5 0 0 0 0 10zm0 2c-5 0-9 2.52-9 5.63V22h18v-2.37C21 16.52 17 14 12 14z"/>
+                    </svg>
+                {% endif %}
+            </button>
             <span>Olá, <strong>{{ request.user.username }}</strong></span>
             {% if request.user.is_staff %}
                 <span class="badge-admin">Administrador</span>
@@ -187,6 +338,77 @@
         </div>
         {% endif %}
     </header>
+
+    {% if request.user.is_authenticated %}
+    <div class="profile-modal" id="profile-modal" role="dialog" aria-modal="true" aria-labelledby="profile-modal-title">
+        <div class="profile-modal-card">
+            <div class="profile-modal-header">
+                <h3 id="profile-modal-title">Editar foto de perfil</h3>
+                <button type="button" class="profile-modal-close" id="close-profile-modal" aria-label="Fechar">&times;</button>
+            </div>
+
+            <div class="profile-preview" id="profile-preview">
+                {% if request.user.perfil.foto %}
+                    <img id="profile-preview-image" src="{% url 'editar_foto_perfil' %}?v={{ request.user.perfil.foto.name|urlencode }}" alt="Prévia da foto">
+                {% else %}
+                    <svg id="profile-preview-placeholder" viewBox="0 0 24 24" width="58" height="58" aria-hidden="true" style="fill: #94a3b8;">
+                        <path d="M12 12a5 5 0 1 0 0-10 5 5 0 0 0 0 10zm0 2c-5 0-9 2.52-9 5.63V22h18v-2.37C21 16.52 17 14 12 14z"/>
+                    </svg>
+                {% endif %}
+            </div>
+
+            <form method="post" action="{% url 'editar_foto_perfil' %}" enctype="multipart/form-data">
+                {% csrf_token %}
+                <input type="file" name="foto" id="profile-photo-input" class="profile-photo-input" accept="image/png,image/jpeg,image/webp">
+                <label for="profile-photo-input" class="profile-photo-label">Escolher nova foto</label>
+
+                <div class="profile-modal-actions">
+                    <button type="submit" class="btn btn-primary">Salvar foto</button>
+                    <button type="submit" formaction="{% url 'editar_foto_perfil' %}" name="remover" value="1" class="btn btn-danger" {% if not request.user.perfil.foto %}disabled style="opacity: 0.5;"{% endif %}>Remover</button>
+                </div>
+            </form>
+        </div>
+    </div>
+
+    <script>
+        const profileModal = document.getElementById('profile-modal');
+        const openProfileModal = document.getElementById('open-profile-modal');
+        const closeProfileModal = document.getElementById('close-profile-modal');
+        const profilePhotoInput = document.getElementById('profile-photo-input');
+        const profilePreview = document.getElementById('profile-preview');
+
+        openProfileModal?.addEventListener('click', () => profileModal.classList.add('open'));
+        closeProfileModal?.addEventListener('click', () => profileModal.classList.remove('open'));
+
+        profileModal?.addEventListener('click', (event) => {
+            if (event.target === profileModal) {
+                profileModal.classList.remove('open');
+            }
+        });
+
+        document.addEventListener('keydown', (event) => {
+            if (event.key === 'Escape') {
+                profileModal.classList.remove('open');
+            }
+        });
+
+        profilePhotoInput?.addEventListener('change', (event) => {
+            const file = event.target.files[0];
+            if (!file) return;
+
+            const reader = new FileReader();
+            reader.onload = () => {
+                const existingImage = document.getElementById('profile-preview-image');
+                if (existingImage) {
+                    existingImage.src = reader.result;
+                } else {
+                    profilePreview.innerHTML = `<img id="profile-preview-image" src="${reader.result}" alt="Prévia da foto">`;
+                }
+            };
+            reader.readAsDataURL(file);
+        });
+    </script>
+    {% endif %}
 
     {% if request.user.is_authenticated %}
         {% include 'menu.html' %}

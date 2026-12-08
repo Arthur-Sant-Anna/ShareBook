@@ -2,15 +2,26 @@ import csv
 import io
 import json
 from functools import wraps
+from pathlib import Path
 
+from django.http import FileResponse, HttpResponseNotFound
 from django.shortcuts import render, redirect, get_object_or_404
 from django.contrib import messages
 from django.contrib.auth.models import User
 from django.contrib.auth import authenticate, login, logout
 from django.contrib.auth.decorators import login_required
+from django.views.decorators.http import require_POST
 
-from .models import Livro
-from .forms import LivroForm, CompartilharLivroUsuarioForm, ImportarDatasetForm
+from .models import Livro, Perfil
+from .forms import LivroForm, CompartilharLivroUsuarioForm, ImportarDatasetForm, PerfilForm
+
+
+TIPOS_FOTO_PERFIL = {
+    '.jpg': 'image/jpeg',
+    '.jpeg': 'image/jpeg',
+    '.png': 'image/png',
+    '.webp': 'image/webp',
+}
 
 
 def admin_required(view_func):
@@ -60,8 +71,23 @@ def pesquisar_livros(request):
     return render(request, 'alunos/pesquisar_livros.html', contexto)
 
 
+@admin_required
+def painel_admin(request):
+    livros = Livro.objects.filter(aprovado=True)
+    livros_pendentes = Livro.objects.filter(aprovado=False)
+    form_import = ImportarDatasetForm()
+    return render(request, 'alunos/painel_admin.html', {
+        'livros': livros,
+        'livros_pendentes': livros_pendentes,
+        'form_import': form_import,
+    })
+
+
 @login_required(login_url='login')
 def compartilhar_livro(request):
+    if request.user.is_staff:
+        return redirect('painel_admin')
+
     if request.method == 'POST':
         form = CompartilharLivroUsuarioForm(request.POST, request.FILES)
         if form.is_valid():
@@ -69,16 +95,12 @@ def compartilhar_livro(request):
             livro.aprovado = False
             livro.enviado_por = request.user
             livro.save()
-            messages.success(
-                request,
-                "Livro enviado com sucesso! Ele ficará disponível para outros usuários assim que um administrador aprovar."
-            )
+            messages.success(request, "Livro enviado para aprovação!")
             return redirect('compartilhar_livro')
-        messages.error(request, "Verifique os dados e o arquivo selecionado.")
     else:
         form = CompartilharLivroUsuarioForm()
 
-    meus_envios = Livro.objects.filter(enviado_por=request.user).order_by('-id')
+    meus_envios = Livro.objects.filter(enviado_por=request.user)
     return render(request, 'alunos/compartilhar_livro.html', {
         'form': form,
         'meus_envios': meus_envios,
@@ -86,24 +108,12 @@ def compartilhar_livro(request):
 
 
 @admin_required
-def painel_admin(request):
-    livros_pendentes = Livro.objects.filter(aprovado=False).order_by('-id')
-    livros_aprovados = Livro.objects.filter(aprovado=True)
-    form_import = ImportarDatasetForm()
-    return render(request, 'alunos/painel_admin.html', {
-        'livros_pendentes': livros_pendentes,
-        'livros': livros_aprovados,
-        'form_import': form_import,
-    })
-
-
-@admin_required
+@require_POST
 def aprovar_livro(request, id):
-    if request.method == 'POST':
-        livro = get_object_or_404(Livro, pk=id)
-        livro.aprovado = True
-        livro.save()
-        messages.success(request, f'O livro "{livro.titulo}" foi aprovado e já está visível para todos os usuários!')
+    livro = get_object_or_404(Livro, pk=id, aprovado=False)
+    livro.aprovado = True
+    livro.save(update_fields=['aprovado'])
+    messages.success(request, f'"{livro.titulo}" aprovado e adicionado ao acervo.')
     return redirect('painel_admin')
 
 
@@ -112,10 +122,7 @@ def cadastrar_livro(request):
     if request.method == 'POST':
         form = LivroForm(request.POST, request.FILES)
         if form.is_valid():
-            livro = form.save(commit=False)
-            livro.aprovado = True
-            livro.enviado_por = request.user
-            livro.save()
+            form.save()
             messages.success(request, "Livro cadastrado com sucesso!")
             return redirect('painel_admin')
         messages.error(request, "Verifique os dados informados.")
@@ -143,8 +150,6 @@ def editar_livro(request, id):
 def excluir_livro(request, id):
     livro = get_object_or_404(Livro, pk=id)
     if request.method == 'POST':
-        if livro.arquivo:
-            livro.arquivo.delete(save=False)
         livro.delete()
         messages.success(request, "Livro removido com sucesso.")
         return redirect('painel_admin')
@@ -171,6 +176,7 @@ def importar_dataset(request):
         if nome.endswith('.json'):
             dados = json.loads(conteudo)
             if isinstance(dados, dict):
+                # Caso o JSON venha embrulhado em uma chave como {"books": [...]} ou {"livros": [...]}
                 for valor in dados.values():
                     if isinstance(valor, list):
                         dados = valor
@@ -189,6 +195,7 @@ def importar_dataset(request):
 
         importados = 0
         for item in registros:
+            # Normaliza chaves para minúsculas e sem espaços extras
             item_norm = {str(k).strip().lower(): v for k, v in item.items() if k is not None}
 
             titulo = str(item_norm.get('titulo') or item_norm.get('title') or '').strip()
@@ -213,7 +220,6 @@ def importar_dataset(request):
                         'autor': autor,
                         'paginas': paginas,
                         'ano': ano,
-                        'aprovado': True,
                     }
                 )
             else:
@@ -221,7 +227,7 @@ def importar_dataset(request):
                     titulo=titulo,
                     autor=autor,
                     ano=ano,
-                    defaults={'paginas': paginas, 'aprovado': True}
+                    defaults={'paginas': paginas}
                 )
             importados += 1
 
@@ -259,18 +265,11 @@ def login_view(request):
     if request.method == "POST":
         username = request.POST.get('username', '')
         password = request.POST.get('password', '')
-        perfil = request.POST.get('perfil', 'leitor')
 
         user = authenticate(request, username=username, password=password)
         if user is not None:
-            if perfil == 'admin' and not user.is_staff:
-                messages.error(request, "Esta conta não possui permissão de Administrador.")
-                return render(request, 'login.html')
-
             login(request, user)
-            if perfil == 'admin' and user.is_staff:
-                return redirect('painel_admin')
-            return redirect('pesquisar_livros')
+            return redirect('painel_admin' if user.is_staff else 'pesquisar_livros')
 
         messages.error(request, "Usuário ou senha inválidos!")
     return render(request, 'login.html')
@@ -279,3 +278,36 @@ def login_view(request):
 def logout_view(request):
     logout(request)
     return redirect('login')
+
+
+@login_required(login_url='login')
+def editar_foto_perfil(request):
+    perfil, _ = Perfil.objects.get_or_create(usuario=request.user)
+
+    if request.method == 'GET':
+        if not perfil.foto:
+            return HttpResponseNotFound("Foto de perfil não encontrada.")
+        content_type = TIPOS_FOTO_PERFIL.get(Path(perfil.foto.name).suffix.lower())
+        if not content_type:
+            return HttpResponseNotFound("Formato de foto não suportado.")
+        return FileResponse(perfil.foto.open('rb'), content_type=content_type)
+
+    if request.method == 'POST':
+        if request.POST.get('remover') == '1':
+            if perfil.foto:
+                perfil.foto.delete(save=False)
+                perfil.foto = None
+                perfil.save(update_fields=['foto'])
+            messages.success(request, "Foto de perfil removida.")
+        else:
+            form = PerfilForm(request.POST, request.FILES, instance=perfil)
+            if form.is_valid():
+                nome_foto_anterior = perfil.foto.name
+                form.save()
+                if nome_foto_anterior and nome_foto_anterior != perfil.foto.name:
+                    perfil.foto.storage.delete(nome_foto_anterior)
+                messages.success(request, "Foto de perfil atualizada!")
+            else:
+                messages.error(request, "Selecione uma imagem válida.")
+
+    return redirect(request.META.get('HTTP_REFERER', 'pesquisar_livros'))
