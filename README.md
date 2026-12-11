@@ -274,13 +274,8 @@ git clone [https://github.com/Arthur-Sant-Anna/ShareBook.git]
 [cd ShareBook]
 
 
-# 3. Configurar variáveis de ambiente
-cp .env.example .env
-# edite o arquivo .env com as credenciais locais
-
-
-# 4. Executar a aplicação
-[comando de execução]
+# 3. Executar a aplicação
+[python manage.py runserver]
 ```
 
 
