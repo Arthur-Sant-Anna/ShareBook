@@ -56,7 +56,6 @@ A ShareBook também busca organizar esse processo de forma simples, reunindo inf
 ### Objetivos
 
 
-*Liste os objetivos gerais e específicos do projeto.*
 
 
 - **Objetivo geral:** Facilitar o compartilhamento de livros e incentivar o interesse de ler
@@ -105,10 +104,8 @@ A ShareBook também busca organizar esse processo de forma simples, reunindo inf
 ## 3. Demonstração
 
 
-*Inclua capturas de tela, GIF ou link para vídeo. Coloque as imagens em `images/`.*
 
 
-![Tela principal] (image.png)
 
 
 | Tela | Descrição |
@@ -117,7 +114,6 @@ A ShareBook também busca organizar esse processo de forma simples, reunindo inf
 | [Painel] | [Visão geral das reservas do dia] |
 
 
-**Vídeo / protótipo:** [URL do YouTube, Loom ou Figma]
 
 
 ---
@@ -126,7 +122,6 @@ A ShareBook também busca organizar esse processo de forma simples, reunindo inf
 ## 4. Tecnologias utilizadas
 
 
-*Informe as tecnologias de fato usadas no projeto. Remova as linhas que não se aplicarem.*
 
 
 | Camada | Tecnologia | Versão |
@@ -182,7 +177,6 @@ O funcionamento é simples: o usuário realiza uma ação na interface, o sistem
 | `PUT` | `/api/[livros]/{id}` | [Atualizar informações de um livro] |
 | `DELETE` | `/api/[livros]/{id}` | [Remover um livro] |
 
-Documentação completa da API: [link para Swagger, Postman ou `docs/api.md`]
 
 
 ---
@@ -191,7 +185,6 @@ Documentação completa da API: [link para Swagger, Postman ou `docs/api.md`]
 ## 6. Organização dos diretórios
 
 
-*Mantenha a árvore alinhada à estrutura real do repositório. Ajuste pastas conforme o tipo de projeto.*
 
 
 ```text
@@ -283,7 +276,6 @@ Documentação completa da API: [link para Swagger, Postman ou `docs/api.md`]
 ## 7. Participantes
 
 
-*Informe nome completo, função no grupo e, se houver, o identificador acadêmico (matrícula).*
 
 
 | Nome | Matrícula | Função no projeto |
@@ -302,7 +294,6 @@ Documentação completa da API: [link para Swagger, Postman ou `docs/api.md`]
 ## 8. Como executar
 
 
-*Preencha com os comandos reais do projeto para que outra pessoa consiga reproduzir o ambiente.*
 
 
 ### Pré-requisitos
@@ -347,7 +338,6 @@ git clone [https://github.com/Arthur-Sant-Anna/ShareBook.git]
 ## 9. Configuração
 
 
-*Liste as variáveis de ambiente usadas pelo sistema. Nunca publique senhas, tokens ou chaves neste arquivo.*
 
 
 | Variável | Obrigatória | Descrição | Exemplo |
@@ -366,12 +356,8 @@ Credenciais reais devem ficar apenas no arquivo `.env` (não versionado).
 ## 10. Testes
 
 
-*Descreva como executar os testes e o que eles cobrem.*
 
 
-```bash
-[comando para executar os testes]
-```
 
 
 | Tipo | Ferramenta | O que verifica |
@@ -393,7 +379,7 @@ Credenciais reais devem ficar apenas no arquivo `.env` (não versionado).
 Este repositório segue a política de uso de IA da disciplina (semáforo pedagógico):
 
 
-![Política de uso de IA — semáforo](images/semaforo.png)
+![Política de uso de IA — semáforo](documentacao/images/semaforo.png)
 
 
 | Situação | Significado |
@@ -406,7 +392,6 @@ Este repositório segue a política de uso de IA da disciplina (semáforo pedag�
 ### Declaração de uso
 
 
-*Preencha de forma honesta. Se não houve uso de IA, declare explicitamente.*
 
 
 - **Houve uso de IA neste projeto?** [Sim]
@@ -421,7 +406,6 @@ Este repositório segue a política de uso de IA da disciplina (semáforo pedag�
 ## 12. Contribuição e fluxo de trabalho
 
 
-*Padronize o trabalho em equipe. Ajuste as regras ao combinado da disciplina.*
 
 
 ### Branches
@@ -463,7 +447,6 @@ Use mensagens curtas e no imperativo, por exemplo:
 ## 13. Histórico de versões
 
 
-*Registre entregas relevantes (sprints, checkpoints ou versões avaliadas).*
 
 
 | Versão | Data | Descrição |
@@ -479,7 +462,7 @@ Use mensagens curtas e no imperativo, por exemplo:
 ### Problemas conhecidos
 
 
-- [Ex.: atualização manual do banco de dados]
+- [Atualização manual do banco de dados]
 
 
 ### Roadmap
