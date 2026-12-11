@@ -200,20 +200,75 @@ Documentação completa da API: [link para Swagger, Postman ou `docs/api.md`]
 
 ```text
 .
-├── README.md                               # Documentação principal do projeto
-├── image.png                               # Captura de tela geral/demonstração
-├── docs/                                   # Artefatos técnicos e modelagem do projeto
-│   ├── ShareBook - Documento de Visão.pdf  # Documento de visão do projeto
-│   └── modelagem/                          # Modelos e diagramas UML/ER
-│       ├── banco-de-dados/                 # Modelagem do banco de dados
-│       │   └── DiagramER.pdf               # Diagrama Entidade-Relacionamento
-│       ├── casos-de-uso/                   # Diagramas de interações e atores
-│       │   └── Diagrama de caso de uso - ShareBook.png
-│       └── classes/                        # Diagrama de classes UML
-│           └── DiagramClasse.png
-├── images/                                 # Imagens auxiliares da documentação
-│   └── semaforo.png                    # Imagem da política de uso de IA
-└── venv/                               # Ambiente virtual do Python (não versionado)
+├── README.md
+├── image.png
+├── docs/
+│   └── ShareBook - Documento de Visão.pdf
+├── images/
+│   └── semaforo.png
+├── modelagem/
+│   ├── banco-de-dados/
+│   │   └── DiagramER.pdf
+│   ├── casos-de-uso/
+│   │   └── Diagrama de caso de uso - ShareBook.png
+│   └── classes/
+│       └── DiagramClasse.png
+├── static/
+│   └── images/
+│       └── logo.png
+├── alunos/
+│   ├── migrations/
+│   │   ├── 0001_initial.py
+│   │   ├── 0002_aluno_email.py
+│   │   ├── 0003_alter_aluno_options_alter_...
+│   │   ├── 0004_alter_aluno_email_alter_...
+│   │   ├── 0005_livro_remove_solicitacao...
+│   │   ├── 0006_livro_aprovado_livro_arq...
+│   │   ├── 0006_perfil.py
+│   │   ├── 0007_merge_book_fields_and_...
+│   │   └── __init__.py
+│   ├── __init__.py
+│   ├── admin.py
+│   ├── apps.py
+│   ├── forms.py
+│   ├── models.py
+│   ├── tests.py
+│   ├── urls.py
+│   └── views.py
+├── api/
+│   ├── migrations/
+│   │   └── __init__.py
+│   ├── __init__.py
+│   ├── admin.py
+│   ├── apps.py
+│   ├── models.py
+│   ├── serializers.py
+│   ├── tests.py
+│   ├── urls.py
+│   └── views.py
+├── templates/
+│   ├── alunos/
+│   │   ├── compartilhar_livro.html
+│   │   ├── excluir_livro.html
+│   │   ├── form_livro.html
+│   │   ├── painel_admin.html
+│   │   └── pesquisar_livros.html
+│   ├── base.html
+│   ├── login.html
+│   ├── menu.html
+│   ├── messages.html
+│   └── register.html
+├── universidade/
+│   ├── __init__.py
+│   ├── asgi.py
+│   ├── settings.py
+│   ├── urls.py
+│   └── wsgi.py
+├── .gitignore
+├── db.sqlite3
+├── manage.py
+└── requirements.txt
+
 ```
 
 
