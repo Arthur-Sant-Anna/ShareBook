@@ -379,7 +379,7 @@ Credenciais reais devem ficar apenas no arquivo `.env` (não versionado).
 Este repositório segue a política de uso de IA da disciplina (semáforo pedagógico):
 
 
-![Política de uso de IA — semáforo](documentacao/images/semaforo.png)
+![Política de uso de IA — semáforo](Documentacao/images/semaforo.png)
 
 
 | Situação | Significado |
